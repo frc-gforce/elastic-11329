@@ -8,6 +8,7 @@ import 'package:dot_cast/dot_cast.dart';
 import 'package:provider/provider.dart';
 import 'package:vector_math/vector_math_64.dart' show radians, degrees;
 
+import 'package:elastic_dashboard/gforce/field_origin.dart';
 import 'package:elastic_dashboard/services/nt4_client.dart';
 import 'package:elastic_dashboard/services/struct_schemas/pose2d_struct.dart';
 import 'package:elastic_dashboard/util/test_utils.dart';
@@ -53,6 +54,23 @@ class FieldWidget extends NTWidget {
     return Offset(xFromCenter, yFromCenter);
   }
 
+  /// Places drawings made for a blue corner origin on the field when the
+  /// robot measures from the field center with +X towards blue instead.
+  static Widget _fromOrigin(
+    FieldOrigin origin,
+    Offset fieldCenter,
+    Widget child,
+  ) {
+    if (origin != FieldOrigin.center) return child;
+    return Transform.rotate(
+      angle: pi,
+      child: Transform.translate(
+        offset: Offset(fieldCenter.dx, -fieldCenter.dy),
+        child: child,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     FieldWidgetModel model = cast(context.watch<NTWidgetModel>());
@@ -62,11 +80,15 @@ class FieldWidget extends NTWidget {
         listenable: Listenable.merge(model.subscriptions),
         child: model.field.fieldImage,
         builder: (context, child) {
-          List<Object?> robotPositionRaw = [
-            model.robotXSubscription.value,
-            model.robotYSubscription.value,
-            model.robotHeadingSubscription.value,
-          ];
+          List<Object?> robotPositionRaw =
+              model.robotSubscription.value?.tryCast<List<Object?>>() ??
+              [
+                model.robotXSubscription.value,
+                model.robotYSubscription.value,
+                model.robotHeadingSubscription.value,
+              ];
+
+          FieldOrigin fieldOrigin = model.fieldOrigin;
 
           double robotX = 0;
           double robotY = 0;
@@ -255,10 +277,13 @@ class FieldWidget extends NTWidget {
                 final yImageFromTL = -yImage + model.field.center.dy;
 
                 // Go from image pixels to meters
-                final xMeters =
+                var xMeters =
                     xImageFromTL / model.field.pixelsPerMeterHorizontal;
-                final yMeters =
-                    yImageFromTL / model.field.pixelsPerMeterVertical;
+                var yMeters = yImageFromTL / model.field.pixelsPerMeterVertical;
+                if (fieldOrigin == FieldOrigin.center) {
+                  xMeters = model.field.fieldWidthMeters / 2 - xMeters;
+                  yMeters = model.field.fieldHeightMeters / 2 - yMeters;
+                }
 
                 model.commanderTopics.set(Offset(xMeters, yMeters));
               }
@@ -278,7 +303,9 @@ class FieldWidget extends NTWidget {
                               alignment: Alignment.center,
                               children: [
                                 Transform(
-                                  transform: !model.allianceTopic.value
+                                  transform:
+                                      fieldOrigin == FieldOrigin.alliance &&
+                                          model.allianceTopic.value
                                       ? Matrix4.diagonal3Values(-1, -1, 1)
                                       : Matrix4.identity(),
                                   alignment: Alignment.center,
@@ -288,138 +315,158 @@ class FieldWidget extends NTWidget {
                                     child: child!,
                                   ),
                                 ),
-                                CustomPaint(
-                                  size: imageDisplaySize,
-                                  painter: RobotPainter(
-                                    center: imageDisplaySize.toOffset / 2,
-                                    field: model.field,
-                                    robotPose: Offset(robotX, robotY),
-                                    robotAngle: robotTheta,
-                                    robotSize: Size(
-                                      model.robotWidthMeters,
-                                      model.robotLengthMeters,
-                                    ),
-                                    robotColor: model.robotColor,
-                                    robotImage: model.robotImage,
-                                    scale: scale,
+                                // The painters measure from the blue corner
+                                _fromOrigin(
+                                  fieldOrigin,
+                                  fieldCenter * scale,
+                                  Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      CustomPaint(
+                                        size: imageDisplaySize,
+                                        painter: RobotPainter(
+                                          center: imageDisplaySize.toOffset / 2,
+                                          field: model.field,
+                                          robotPose: Offset(robotX, robotY),
+                                          robotAngle: robotTheta,
+                                          robotSize: Size(
+                                            model.robotWidthMeters,
+                                            model.robotLengthMeters,
+                                          ),
+                                          robotColor: model.robotColor,
+                                          robotImage: model.robotImage,
+                                          scale: scale,
+                                        ),
+                                      ),
+                                      if (model.showTrajectories)
+                                        for (List<Offset> points
+                                            in trajectoryPoints)
+                                          CustomPaint(
+                                            size: imageDisplaySize,
+                                            painter: TrajectoryPainter(
+                                              center:
+                                                  imageDisplaySize.toOffset / 2,
+                                              color: model.trajectoryColor,
+                                              points: points,
+                                              strokeWidth:
+                                                  model.trajectoryPointSize *
+                                                  model
+                                                      .field
+                                                      .pixelsPerMeterHorizontal *
+                                                  scale,
+                                            ),
+                                          ),
+                                      if (model.showGamePieces)
+                                        CustomPaint(
+                                          size: imageDisplaySize,
+                                          painter: GamePiecePainter(
+                                            center:
+                                                imageDisplaySize.toOffset / 2,
+                                            field: model.field,
+                                            gamePieces:
+                                                model.gamePieceTopics.value,
+                                            gamePieceColor:
+                                                model.gamePieceColor,
+                                            bestGamePieceColor:
+                                                model.bestGamePieceColor,
+                                            markerSize:
+                                                model.gamePieceMarkerSize,
+                                            scale: scale,
+                                          ),
+                                        ),
+                                      if (model.showVisionTargets)
+                                        CustomPaint(
+                                          size: imageDisplaySize,
+                                          painter: VisionPainter(
+                                            center:
+                                                imageDisplaySize.toOffset / 2,
+                                            field: model.field,
+                                            poses: [
+                                              model.visionTopics.closeCamPose,
+                                              model.visionTopics.farCamPose,
+                                              model.visionTopics.leftCamPose,
+                                              model.visionTopics.rightCamPose,
+                                            ],
+                                            statuses: [
+                                              [
+                                                model
+                                                    .visionTopics
+                                                    .closeCamLocation
+                                                    .value,
+                                                model
+                                                    .visionTopics
+                                                    .closeCamHeading
+                                                    .value,
+                                              ],
+                                              [
+                                                model
+                                                    .visionTopics
+                                                    .farCamLocation
+                                                    .value,
+                                                model
+                                                    .visionTopics
+                                                    .farCamHeading
+                                                    .value,
+                                              ],
+                                              [
+                                                model
+                                                    .visionTopics
+                                                    .leftCamLocation
+                                                    .value,
+                                                model
+                                                    .visionTopics
+                                                    .leftCamHeading
+                                                    .value,
+                                              ],
+                                              [
+                                                model
+                                                    .visionTopics
+                                                    .rightCamLocation
+                                                    .value,
+                                                model
+                                                    .visionTopics
+                                                    .rightCamHeading
+                                                    .value,
+                                              ],
+                                            ],
+                                            color: model.visionTargetColor,
+                                            markerSize: model.visionMarkerSize,
+                                            scale: scale,
+                                          ),
+                                        ),
+                                      if (model.showOtherObjects)
+                                        CustomPaint(
+                                          size: imageDisplaySize,
+                                          painter: OtherObjectsPainter(
+                                            center:
+                                                imageDisplaySize.toOffset / 2,
+                                            field: model.field,
+                                            subscriptions:
+                                                model.otherObjectSubscriptions,
+                                            isPoseStruct: model.isPoseStruct,
+                                            isPoseArrayStruct:
+                                                model.isPoseArrayStruct,
+                                            robotColor: model.robotColor,
+                                            objectSize: model.otherObjectSize,
+                                            scale: scale,
+                                          ),
+                                        ),
+                                      if (model.showSpecialMarkers)
+                                        CustomPaint(
+                                          size: imageDisplaySize,
+                                          painter: SpecialMarkerPainter(
+                                            center:
+                                                imageDisplaySize.toOffset / 2,
+                                            field: model.field,
+                                            markers: model
+                                                .specialMarkerTopics
+                                                .markers,
+                                            scale: scale,
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
-                                if (model.showTrajectories)
-                                  for (List<Offset> points in trajectoryPoints)
-                                    CustomPaint(
-                                      size: imageDisplaySize,
-                                      painter: TrajectoryPainter(
-                                        center: imageDisplaySize.toOffset / 2,
-                                        color: model.trajectoryColor,
-                                        points: points,
-                                        strokeWidth:
-                                            model.trajectoryPointSize *
-                                            model
-                                                .field
-                                                .pixelsPerMeterHorizontal *
-                                            scale,
-                                      ),
-                                    ),
-                                if (model.showGamePieces)
-                                  CustomPaint(
-                                    size: imageDisplaySize,
-                                    painter: GamePiecePainter(
-                                      center: imageDisplaySize.toOffset / 2,
-                                      field: model.field,
-                                      gamePieces: model.gamePieceTopics.value,
-                                      gamePieceColor: model.gamePieceColor,
-                                      bestGamePieceColor:
-                                          model.bestGamePieceColor,
-                                      markerSize: model.gamePieceMarkerSize,
-                                      scale: scale,
-                                    ),
-                                  ),
-                                if (model.showVisionTargets)
-                                  CustomPaint(
-                                    size: imageDisplaySize,
-                                    painter: VisionPainter(
-                                      center: imageDisplaySize.toOffset / 2,
-                                      field: model.field,
-                                      poses: [
-                                        model.visionTopics.closeCamPose,
-                                        model.visionTopics.farCamPose,
-                                        model.visionTopics.leftCamPose,
-                                        model.visionTopics.rightCamPose,
-                                      ],
-                                      statuses: [
-                                        [
-                                          model
-                                              .visionTopics
-                                              .closeCamLocation
-                                              .value,
-                                          model
-                                              .visionTopics
-                                              .closeCamHeading
-                                              .value,
-                                        ],
-                                        [
-                                          model
-                                              .visionTopics
-                                              .farCamLocation
-                                              .value,
-                                          model
-                                              .visionTopics
-                                              .farCamHeading
-                                              .value,
-                                        ],
-                                        [
-                                          model
-                                              .visionTopics
-                                              .leftCamLocation
-                                              .value,
-                                          model
-                                              .visionTopics
-                                              .leftCamHeading
-                                              .value,
-                                        ],
-                                        [
-                                          model
-                                              .visionTopics
-                                              .rightCamLocation
-                                              .value,
-                                          model
-                                              .visionTopics
-                                              .rightCamHeading
-                                              .value,
-                                        ],
-                                      ],
-                                      color: model.visionTargetColor,
-                                      markerSize: model.visionMarkerSize,
-                                      scale: scale,
-                                    ),
-                                  ),
-                                if (model.showOtherObjects)
-                                  CustomPaint(
-                                    size: imageDisplaySize,
-                                    painter: OtherObjectsPainter(
-                                      center: imageDisplaySize.toOffset / 2,
-                                      field: model.field,
-                                      subscriptions:
-                                          model.otherObjectSubscriptions,
-                                      isPoseStruct: model.isPoseStruct,
-                                      isPoseArrayStruct:
-                                          model.isPoseArrayStruct,
-                                      robotColor: model.robotColor,
-                                      objectSize: model.otherObjectSize,
-                                      scale: scale,
-                                    ),
-                                  ),
-                                if (model.showSpecialMarkers)
-                                  CustomPaint(
-                                    size: imageDisplaySize,
-                                    painter: SpecialMarkerPainter(
-                                      center: imageDisplaySize.toOffset / 2,
-                                      field: model.field,
-                                      markers:
-                                          model.specialMarkerTopics.markers,
-                                      scale: scale,
-                                    ),
-                                  ),
                               ],
                             ),
                           ),

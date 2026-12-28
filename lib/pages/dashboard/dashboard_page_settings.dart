@@ -191,8 +191,8 @@ mixin DashboardPageSettings on DashboardPageViewModel {
   }
 
   Future<void> changeResizeToDS(bool value) async {
-    if (value && ntConnection.dsClient.driverStationDocked) {
-      onDriverStationDocked();
+    if (value && ntConnection.isDriverStationDocked) {
+      onDriverStationDocked(ntConnection.dsDockedHeight);
     } else {
       onDriverStationUndocked();
     }
@@ -289,7 +289,7 @@ mixin DashboardPageSettings on DashboardPageViewModel {
     await preferences.setInt(PrefKeys.ipAddressMode, mode.index);
     switch (mode) {
       case IPAddressMode.driverStation:
-        String? lastAnnouncedIP = ntConnection.dsClient.lastAnnouncedIP;
+        String? lastAnnouncedIP = ntConnection.lastDSAnnouncedIP;
 
         if (lastAnnouncedIP == null) {
           break;
@@ -313,6 +313,12 @@ mixin DashboardPageSettings on DashboardPageViewModel {
         break;
       case IPAddressMode.localhost:
         updateIPAddress('localhost');
+        break;
+      case IPAddressMode.systemcoremDNS:
+        updateIPAddress(IPAddressUtil.systemcoremDNS);
+        break;
+      case IPAddressMode.systemcoreAP:
+        updateIPAddress(IPAddressUtil.systemcoreAP);
         break;
       default:
         notifyListeners();

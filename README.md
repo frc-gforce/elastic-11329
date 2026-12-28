@@ -1,62 +1,73 @@
-# ![Elastic Logo](assets/logos/logo_full.png)
+# ![G-Force 11329](assets/gforce/logo_full.png)
 
-[![Elastic](https://github.com/Gold872/elastic_dashboard/actions/workflows/elastic-ci.yml/badge.svg)](https://github.com/Gold872/elastic_dashboard/actions/workflows/elastic-ci.yml) [![codecov](https://codecov.io/gh/Gold872/elastic_dashboard/graph/badge.svg?token=4MQYW8SMQI)](https://codecov.io/gh/Gold872/elastic_dashboard)
+# G-Force Elastic
 
-A simple and modern dashboard for FRC.
+The driver dashboard of FRC Team **11329 G-Force**, ready for **BIOCORE 2027**.
 
-Download files can be found [here](https://github.com/Gold872/elastic_dashboard/releases/latest), the supported platforms are Windows, MacOS, Linux, and Web.
+> **Forked from [Team1690/orbit-elastic-dashboard](https://github.com/Team1690/orbit-elastic-dashboard)** by FRC Team 1690 Orbit,
+> which is a fork of [Elastic](https://github.com/Gold872/elastic_dashboard) by Nadav from FRC Team 353, the POBots.
+> Thank you both!
 
-Try it in your browser! https://gold872.github.io/elastic_dashboard/
+## What G-Force adds
 
-## About
+- **Season selector** in the menu bar: `2027 BIOCORE` or `2026 REBUILT`. Every season has its own field, match schedule,
+  rules and layout, and remembers your changes to that layout.
+- **Team widgets** (*Add Widget → G-Force*, they can be placed without a robot):
 
-Elastic is a simple and modern FRC dashboard made by Nadav from FRC Team 353. It is meant to be used behind the glass as a competition driver dashboard, but it can also be used for testing. Some unique features include:
-* Customizable color scheme with over 20 variants
-* Subscription sharing to reduce bandwidth consumption
-* Optimized camera streams which automatically deactivate when not in use
-* Automatic height resizing to the FRC Driver Station
+  | Widget | Shows |
+  |---|---|
+  | Header | Logo, alliance, mode, battery, CAN usage, speed, vision tags, FMS |
+  | Match Clock | Big match timer and the current part of the match, for any season |
+  | Game Info | The season's schedule and rules, auto result, what to do now |
+  | Motors | Every motor: connected, output, RPM, current, temperature |
+  | Checklist | Pre-match checks |
+  | Hub Timer, Shift Clock, Shooter | REBUILT only: hub shifts, distance and aim |
 
-![Example Layout](/screenshots/example_layout.png)
+- **Clear errors**: `NO ROBOT` when there is no connection, `NO DATA` when the robot is connected but its code doesn't run
+  `GForceDashboard`.
+- **Ready for the 2027 control system**, next to the roboRIO one: the new FIRST Driver Station, Systemcore addresses,
+  WPILib 2027 choosers (`Selectable`) and field coordinates measured from the field center. The app detects which one the
+  robot uses.
 
-## Documentation
-View the online documentation [here](https://frc-elastic.gitbook.io/docs)
+Everything Orbit added is still here: match recording, CSV logs, keyboard shortcuts and extra field markers. Recording and
+logs start only when the robot publishes Orbit's `/Match/Enabled`, `/Match/FMSConnected` and `/Log/...` topics.
 
-## Building
+> **BIOCORE is not out yet.** The game is revealed on January 9, 2027. Until then the 2027 season has a placeholder field and
+> no match schedule. See [docs/SEASONS.md](docs/SEASONS.md) for what to fill in after kickoff.
 
-Elastic requires Flutter and platform-specific dependencies to run. See the [Flutter documentation](https://docs.flutter.dev/get-started) for installation instructions.
+## Install
 
-Once Flutter is installed, download the package dependencies by running the command:
-```bash
+1. Download `GForce-Elastic.zip` from [Releases](https://github.com/frc-gforce/Elastic/releases) and extract all of it.
+2. Double-click `Install.bat`. It replaces the Elastic that WPILib installed and keeps a copy in `elastic.original`.
+3. In the Driver Station choose **Dashboard Type → Elastic**.
+
+## Robot code
+
+The team widgets read the `/GForce` table that `frc.robot.dashboard.GForceDashboard` publishes in the robot project
+([Biocore2027](https://github.com/frc-gforce/Biocore2027)).
+
+## Build
+
+Needs Flutter **3.44.3** and, on Windows, Visual Studio with *Desktop development with C++*.
+
+```powershell
 flutter pub get
+flutter build windows --release
+powershell -ExecutionPolicy Bypass -File tools\make-package.ps1
 ```
 
-For debug testing, build and run the app by running the command:
-```bash
-flutter run -d <PLATFORM>
+The package is written to `dist\GForce-Elastic.zip`. To run the tests:
+
+```powershell
+dart run build_runner build
+flutter test
 ```
 
-For a release build, run the command:
-```bash
-flutter build <PLATFORM>
+## Getting updates from Orbit
+
+```powershell
+git fetch https://github.com/Team1690/orbit-elastic-dashboard.git main
+git merge FETCH_HEAD
 ```
-* The output executable will be located in:
-  * Windows: `<PROJECT DIR>/build/windows/x64/runner/Release`
-  * MacOS: `<PROJECT DIR>/build/macos/Build/Products/Release`
-  * Linux: `<PROJECT DIR>/build/linux/x64/release/bundle`
-  * Web: `<PROJECT DIR>/build/web`
 
-## Special Thanks
-
-This dashboard wouldn't have been made without the help and inspiration from the following people
-
-* [Michael Jansen](https://github.com/mjansen4857) from Team 3015
-* [Jonah](https://github.com/jwbonner) from Team 6328
-* [Oh yes 10 FPS](https://github.com/oh-yes-0-fps) from Team 3173
-* [Jason](https://github.com/jasondaming) and [Peter](https://github.com/PeterJohnson) from WPILib
-* All mentors and advisors of Team 353, the POBots
-
-## Contributors
-
-<a href="https://github.com/Gold872/elastic_dashboard/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=Gold872/elastic_dashboard" />
-</a>
+Our code is in `lib/gforce/` to keep these merges small.

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:dot_cast/dot_cast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:elastic_dashboard/gforce/gforce_widgets.dart';
 import 'package:elastic_dashboard/services/log.dart';
 import 'package:elastic_dashboard/services/nt4_client.dart';
 import 'package:elastic_dashboard/services/nt4_type.dart';
@@ -195,9 +196,98 @@ class NTWidgetRegistry {
       defaultHeight: 2,
     );
 
+    // G-Force team widgets
+    registerMultiTopic(
+      name: GForceShiftClock.widgetType,
+      model: GForceShiftClockModel.new,
+      widget: GForceShiftClock.new,
+      fromJson: GForceShiftClockModel.fromJson,
+      minWidth: _normalSize * 3,
+      minHeight: _normalSize * 2,
+      defaultWidth: 4,
+      defaultHeight: 3,
+    );
+
+    registerMultiTopic(
+      name: GForceShooter.widgetType,
+      model: GForceShooterModel.new,
+      widget: GForceShooter.new,
+      fromJson: GForceShooterModel.fromJson,
+      minWidth: _normalSize * 2,
+      minHeight: _normalSize * 2,
+      defaultWidth: 3,
+      defaultHeight: 2,
+    );
+
+    registerMultiTopic(
+      name: GForceMotors.widgetType,
+      model: GForceMotorsModel.new,
+      widget: GForceMotors.new,
+      fromJson: GForceMotorsModel.fromJson,
+      minWidth: _normalSize * 3,
+      minHeight: _normalSize * 2,
+      defaultWidth: 4,
+      defaultHeight: 4,
+    );
+
+    registerMultiTopic(
+      name: GForceHeader.widgetType,
+      model: GForceHeaderModel.new,
+      widget: GForceHeader.new,
+      fromJson: GForceHeaderModel.fromJson,
+      minWidth: _normalSize * 4,
+      minHeight: _normalSize * 1,
+      defaultWidth: 8,
+      defaultHeight: 1,
+    );
+
+    registerMultiTopic(
+      name: GForceChecklist.widgetType,
+      model: GForceChecklistModel.new,
+      widget: GForceChecklist.new,
+      fromJson: GForceChecklistModel.fromJson,
+      minWidth: _normalSize * 2,
+      minHeight: _normalSize * 2,
+      defaultWidth: 2,
+      defaultHeight: 3,
+    );
+
+    registerMultiTopic(
+      name: GForceHubTimer.widgetType,
+      model: GForceHubTimerModel.new,
+      widget: GForceHubTimer.new,
+      fromJson: GForceHubTimerModel.fromJson,
+      minWidth: _normalSize * 2,
+      minHeight: _normalSize * 2,
+      defaultWidth: 3,
+      defaultHeight: 3,
+    );
+
+    registerMultiTopic(
+      name: GForceGameInfo.widgetType,
+      model: GForceGameInfoModel.new,
+      widget: GForceGameInfo.new,
+      fromJson: GForceGameInfoModel.fromJson,
+      minWidth: _normalSize * 3,
+      minHeight: _normalSize * 2,
+      defaultWidth: 4,
+      defaultHeight: 3,
+    );
+
+    registerMultiTopic(
+      name: GForceMatchClock.widgetType,
+      model: GForceMatchClockModel.new,
+      widget: GForceMatchClock.new,
+      fromJson: GForceMatchClockModel.fromJson,
+      minWidth: _normalSize * 2,
+      minHeight: _normalSize * 1,
+      defaultWidth: 3,
+      defaultHeight: 2,
+    );
+
     registerMultiTopic(
       name: ComboBoxChooser.widgetType,
-      aliases: {'String Chooser'},
+      aliases: {'String Chooser', 'Selectable', 'Dropdown Chooser'},
       model: ComboBoxChooserModel.new,
       widget: ComboBoxChooser.new,
       fromJson: ComboBoxChooserModel.fromJson,

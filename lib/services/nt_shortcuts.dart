@@ -151,21 +151,9 @@ class NTShortcutManager {
   final NTConnection ntConnection;
   final SharedPreferences preferences;
 
-  /// Used until the user saves their own list.
-  static final List<NTShortcut> defaults = [
-    for (final (key, name) in [
-      (LogicalKeyboardKey.keyG, 'ResetGyro'),
-      (LogicalKeyboardKey.keyW, 'ResetConveyFaults'),
-      (LogicalKeyboardKey.keyZ, 'ResetSwerveHeading'),
-      (LogicalKeyboardKey.keyA, 'ResetIntakeOpener'),
-      (LogicalKeyboardKey.keyT, 'ResetTurret'),
-      (LogicalKeyboardKey.keyC, 'ResetCanopy'),
-    ])
-      NTShortcut(
-        keys: KeyCombo(key, control: true),
-        topic: '/Match/Commander/$name',
-      ),
-  ];
+  /// Used until the user saves their own list. Empty: the shortcuts that Orbit
+  /// ships write to their robot's topics and hide built-in keys (Ctrl + W...).
+  static const List<NTShortcut> defaults = [];
 
   late List<NTShortcut> _shortcuts = _load();
   final List<HotKey> _hotKeys = [];

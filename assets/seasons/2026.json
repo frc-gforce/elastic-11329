@@ -1,0 +1,24 @@
+{
+  "year": 2026,
+  "name": "REBUILT",
+  "released": true,
+  "field_game": "Rebuilt",
+  "field_origin": "blue_wall",
+  "layout_version": 1,
+  "hub_shifts": true,
+  "auto_length": 20,
+  "teleop_length": 140,
+  "phases": [
+    { "name": "AUTO", "period": "auto", "start": 20, "end": 0, "both": true },
+    { "name": "TRANSITION", "period": "teleop", "start": 140, "end": 130, "both": true },
+    { "name": "SHIFT 1", "period": "teleop", "start": 130, "end": 105 },
+    { "name": "SHIFT 2", "period": "teleop", "start": 105, "end": 80 },
+    { "name": "SHIFT 3", "period": "teleop", "start": 80, "end": 55 },
+    { "name": "SHIFT 4", "period": "teleop", "start": 55, "end": 30 },
+    { "name": "END GAME", "period": "teleop", "start": 30, "end": 0, "both": true }
+  ],
+  "rules": [
+    "AUTO winner's hub is OFF in Shifts 1 & 3, the other in 2 & 4",
+    "Fuel still counts ~3 s after a hub turns off · lights pulse 3 s before"
+  ]
+}

@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:dot_cast/dot_cast.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:elastic_dashboard/gforce/field_origin.dart';
+import 'package:elastic_dashboard/gforce/season.dart';
 import 'package:elastic_dashboard/services/field_images.dart';
 import 'package:elastic_dashboard/services/nt4_client.dart';
 import 'package:elastic_dashboard/services/text_formatter_builder.dart';
@@ -23,6 +25,9 @@ class FieldWidgetModel extends MultiTopicNTWidgetModel {
   String type = 'Field';
 
   String get robotTopicName => '$topic/Robot';
+
+  /// The standard Field2d robot pose; Orbit's robot sends X, Y and Heading.
+  late NT4Subscription robotSubscription;
   late NT4Subscription robotXSubscription;
   late NT4Subscription robotYSubscription;
   late NT4Subscription robotHeadingSubscription;
@@ -39,6 +44,7 @@ class FieldWidgetModel extends MultiTopicNTWidgetModel {
 
   @override
   List<NT4Subscription> get subscriptions => [
+    robotSubscription,
     robotXSubscription,
     robotYSubscription,
     robotHeadingSubscription,
@@ -53,8 +59,12 @@ class FieldWidgetModel extends MultiTopicNTWidgetModel {
 
   late Function(NT4Topic topic) topicAnnounceListener;
 
-  static const String _defaultGame = 'Rebuilt';
+  static String get _defaultGame =>
+      Seasons.current.value.fieldGame ?? 'Rebuilt';
   String _fieldGame = _defaultGame;
+
+  FieldOrigin _fieldOrigin = FieldOrigin.auto;
+  FieldOrigin get fieldOrigin => _fieldOrigin.resolve(ntConnection);
   late Field _field;
 
   String? _robotImagePath;
@@ -297,6 +307,7 @@ class FieldWidgetModel extends MultiTopicNTWidgetModel {
     _showSpecialMarkers = tryCast(jsonData['show_special_markers']) ?? false;
 
     _fieldRotation = tryCast(jsonData['field_rotation']) ?? 0.0;
+    _fieldOrigin = FieldOrigin.fromKey(tryCast(jsonData['field_origin']));
 
     _robotColor = Color(
       tryCast(jsonData['robot_color']) ?? Colors.red.toARGB32(),
@@ -382,6 +393,7 @@ class FieldWidgetModel extends MultiTopicNTWidgetModel {
   void initializeSubscriptions() {
     otherObjectSubscriptions.clear();
 
+    robotSubscription = ntConnection.subscribe(robotTopicName, super.period);
     robotXSubscription = ntConnection.subscribe(
       '${robotTopicName}X',
       super.period,
@@ -442,6 +454,7 @@ class FieldWidgetModel extends MultiTopicNTWidgetModel {
     'show_game_pieces': _showGamePieces,
     'show_special_markers': _showSpecialMarkers,
     'field_rotation': _fieldRotation,
+    'field_origin': _fieldOrigin.key,
     'robot_color': robotColor.toARGB32(),
     'trajectory_color': trajectoryColor.toARGB32(),
     'vision_target_color': _visionTargetColor.toARGB32(),
@@ -522,6 +535,17 @@ class FieldWidgetModel extends MultiTopicNTWidgetModel {
       },
       choices: FieldImages.fields.map((e) => e.game).toList(),
       initialValue: _field.game,
+    ),
+    const SizedBox(height: 5),
+    const Center(child: Text('Field Origin')),
+    DialogDropdownChooser<FieldOrigin>(
+      choices: FieldOrigin.values,
+      initialValue: _fieldOrigin,
+      onSelectionChanged: (value) {
+        if (value == null) return;
+        _fieldOrigin = value;
+        refresh();
+      },
     ),
     const SizedBox(height: 5),
     DialogTextInput(

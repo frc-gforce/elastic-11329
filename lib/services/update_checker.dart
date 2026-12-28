@@ -32,7 +32,7 @@ class UpdateChecker {
 
       final List<Release> releases = await _github.repositories
           .listReleases(
-            RepositorySlug('Team1690', 'orbit-elastic-dashboard'),
+            RepositorySlug('frc-gforce', 'Elastic'),
           )
           .toList();
 

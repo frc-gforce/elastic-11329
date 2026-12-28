@@ -1,0 +1,12 @@
+{
+  "year": 2027,
+  "name": "BIOCORE",
+  "released": false,
+  "kickoff": "2027-01-09T17:00:00Z",
+  "field_game": "Biocore",
+  "field_origin": "center",
+  "layout_version": 1,
+  "hub_shifts": false,
+  "phases": [],
+  "rules": []
+}

@@ -6,7 +6,9 @@ enum IPAddressMode {
   teamNumber('Team Number (10.TE.AM.2)'), // 1
   roboRIOmDNS('RoboRIO mDNS (roboRIO-###-FRC.local)'), // 2
   localhost('localhost (127.0.0.1)'), // 3
-  custom('Custom'); // 4
+  custom('Custom'), // 4
+  systemcoremDNS('Systemcore mDNS (robot.local)'), // 5
+  systemcoreAP('Systemcore Wifi (172.30.0.1)'); // 6
 
   const IPAddressMode(this.displayName);
 
@@ -26,6 +28,9 @@ enum IPAddressMode {
 
 class IPAddressUtil {
   static bool isTeamNumber(String ipAddress) => int.tryParse(ipAddress) != null;
+
+  static const String systemcoremDNS = 'robot.local';
+  static const String systemcoreAP = '172.30.0.1';
 
   static String teamNumberToRIOmDNS(int teamNumber) =>
       'roboRIO-$teamNumber-FRC.local';

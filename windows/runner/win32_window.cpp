@@ -123,8 +123,8 @@ Win32Window::~Win32Window() {
 bool Win32Window::Create(const std::wstring& title,
                          const Point& origin,
                          const Size& size) {
-  HANDLE hMutexHandle=CreateMutex(NULL, TRUE, L"elastic.single.instance.mutex");
-  HWND handle=FindWindowA(NULL, "Orbit Dashboard");
+  HANDLE hMutexHandle=CreateMutex(NULL, TRUE, L"gforce.elastic.single.instance.mutex");
+  HWND handle=FindWindowA(NULL, "G-Force Elastic");
 
   if (GetLastError() == ERROR_ALREADY_EXISTS) {
     WINDOWPLACEMENT place = { sizeof(WINDOWPLACEMENT) };

@@ -15,6 +15,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:elastic_dashboard/gforce/season.dart';
 import 'package:elastic_dashboard/pages/dashboard_page.dart';
 import 'package:elastic_dashboard/services/app_distributor.dart';
 import 'package:elastic_dashboard/services/field_images.dart';
@@ -22,16 +23,15 @@ import 'package:elastic_dashboard/services/log.dart';
 import 'package:elastic_dashboard/services/nt_connection.dart';
 import 'package:elastic_dashboard/services/nt_widget_registry.dart';
 import 'package:elastic_dashboard/services/settings.dart';
+import 'package:elastic_dashboard/util/csv_logger.dart';
+import 'package:elastic_dashboard/util/match_recorder.dart';
+import 'package:elastic_dashboard/util/run_folders.dart';
+import 'package:elastic_dashboard/widgets/dialog_widgets/run_name_dialog.dart';
 
 import 'package:screen_retriever/screen_retriever.dart'
     if (dart.library.js_interop) 'package:elastic_dashboard/util/stub/screen_stub.dart';
 import 'package:window_manager/window_manager.dart'
     if (dart.library.js_interop) 'package:elastic_dashboard/util/stub/window_stub.dart';
-
-import 'package:elastic_dashboard/util/csv_logger.dart';
-import 'package:elastic_dashboard/util/match_recorder.dart';
-import 'package:elastic_dashboard/util/run_folders.dart';
-import 'package:elastic_dashboard/widgets/dialog_widgets/run_name_dialog.dart';
 
 /// Global instance of CsvLogger accessible across the app.
 late final CsvLogger csvLogger;
@@ -93,6 +93,8 @@ void main() async {
       ) ??
       Defaults.logLevel;
   Logger.level = logLevel;
+
+  await Seasons.init(preferences);
 
   NTWidgetRegistry.ensureInitialized();
 
@@ -260,7 +262,7 @@ class Elastic extends StatefulWidget {
 class _ElasticState extends State<Elastic> {
   late Color teamColor = Color(
     widget.preferences.getInt(PrefKeys.teamColor) ??
-        Colors.blueAccent.toARGB32(),
+        Defaults.teamColor.toARGB32(),
   );
   late FlexSchemeVariant themeVariant =
       FlexSchemeVariant.values.firstWhereOrNull(

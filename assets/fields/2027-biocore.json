@@ -1,0 +1,10 @@
+{
+  "game": "Biocore",
+  "source-url": "https://www.firstinspires.org/programs/frc/game-and-season",
+  "field-image": "assets/fields/2027-field.png",
+  "field-corners": {
+    "top-left": [60, 60],
+    "bottom-right": [2340, 1172]
+  },
+  "field-size": [16.54, 8.07]
+}

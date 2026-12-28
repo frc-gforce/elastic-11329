@@ -1,6 +1,6 @@
 {
-    "name": "Orbit Dashboard",
-    "short_name": "Orbit",
+    "name": "G-Force Elastic",
+    "short_name": "G-Force",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#1f47a1",

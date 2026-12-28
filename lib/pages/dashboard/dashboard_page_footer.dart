@@ -33,7 +33,7 @@ class DashboardPageFooter extends StatelessWidget {
               : 'Network Tables: Disconnected';
 
           String teamNumberText =
-              'Team ${preferences.getInt(PrefKeys.teamNumber)?.toString() ?? 'Unknown'}';
+              'Team ${preferences.getInt(PrefKeys.teamNumber) ?? Defaults.teamNumber}';
 
           double connectedWidth = (TextPainter(
             text: TextSpan(text: connectedText, style: footerStyle),

@@ -10,6 +10,10 @@ on:
           - '**.yml'
           - '**.sh'
           - '**.lock'
+          - 'assets/**'
+
+permissions:
+    contents: write
 
 jobs:
     build:
@@ -23,19 +27,16 @@ jobs:
                 cache: true
 
             - name: Build
-              run: sh ./scripts/auto.sh
-              shell: bash
-            
-            - name: Compress
-              uses: vimtor/action-zip@v1.2
-              with:
-                files: dist-Release/
-                dest: release.zip
-    
+              run: flutter build windows --release --build-name 2027.0.${{ github.run_number }}
+
+            - name: Package
+              run: ./tools/make-package.ps1
+              shell: pwsh
+
             - name: Release
               uses: ncipollo/release-action@v1
               with: 
-                artifacts: "release.zip"
-                tag: v1.2.${{ github.run_number }}
-                name: "v1.2 # ${{ github.run_number }}"
+                artifacts: "dist/GForce-Elastic.zip"
+                tag: v2027.0.${{ github.run_number }}
+                name: "G-Force Elastic 2027.0.${{ github.run_number }}"
                 token: ${{ secrets.GITHUB_TOKEN }}

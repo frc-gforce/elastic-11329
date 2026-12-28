@@ -14,6 +14,9 @@ import 'package:http/http.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:elastic_dashboard/gforce/dashboard_page_season.dart';
+import 'package:elastic_dashboard/gforce/season.dart';
+import 'package:elastic_dashboard/gforce/season_menu.dart';
 import 'package:elastic_dashboard/pages/dashboard/add_widget_dialog.dart';
 import 'package:elastic_dashboard/pages/dashboard/dashboard_page_footer.dart';
 import 'package:elastic_dashboard/pages/dashboard/dashboard_page_layouts.dart';
@@ -216,7 +219,7 @@ abstract class DashboardPageViewModel extends ChangeNotifier {
         if ((preferences.getBool(PrefKeys.autoResizeToDS) ??
                 Defaults.autoResizeToDS) &&
             docked) {
-          onDriverStationDocked();
+          onDriverStationDocked(ntConnection.dsDockedHeight);
         } else {
           onDriverStationUndocked();
         }
@@ -334,7 +337,7 @@ abstract class DashboardPageViewModel extends ChangeNotifier {
     } else if (updateResponse.onLatestVersion && notifyIfLatest) {
       showInfoNotification(
         title: 'No Updates Available',
-        message: 'You are running on the latest version of Orbit Dashboard',
+        message: 'You are running on the latest version',
         width: 350,
         height: 75,
       );
@@ -362,6 +365,10 @@ abstract class DashboardPageViewModel extends ChangeNotifier {
   ) => Future.value(null);
 
   Future<void> loadLayoutFromRobot() async {}
+
+  Future<void> selectSeason(BuildContext context, Season season) async {}
+
+  Future<void> resetSeasonLayout() async {}
 
   void createDefaultTabs() {}
 
@@ -392,19 +399,19 @@ abstract class DashboardPageViewModel extends ChangeNotifier {
         Container(
           constraints: const BoxConstraints(maxWidth: 353),
           child: const Text(
-            'Orbit Dashboard is the driver dashboard of FRC Team 1690, Orbit.\n',
+            'The driver dashboard of FRC Team 11329, G-Force.\n',
           ),
         ),
         Container(
           constraints: const BoxConstraints(maxWidth: 353),
           child: const Text(
-            'It adds match recording, logging and configurable NetworkTables shortcuts on top of a customizable, high-performance dashboard.\n',
+            'Built on the Orbit Dashboard by FRC Team 1690, Orbit, which adds match recording, logging and NetworkTables shortcuts.\n',
           ),
         ),
         Container(
           constraints: const BoxConstraints(maxWidth: 353),
           child: const Text(
-            'Based on Elastic by Nadav from FRC Team 353, the POBots.\n',
+            'Both are based on Elastic by Nadav from FRC Team 353, the POBots.\n',
           ),
         ),
         Row(
@@ -440,7 +447,7 @@ abstract class DashboardPageViewModel extends ChangeNotifier {
 
   Future<void> updateIPAddress(String newIPAddress) async {}
 
-  Future<void> onDriverStationDocked() async {}
+  Future<void> onDriverStationDocked([int dsHeight = 200]) async {}
 
   Future<void> onDriverStationUndocked() async {}
 
@@ -505,6 +512,7 @@ class DashboardPageViewModelImpl = DashboardPageViewModel
     with
         DashboardPageNotifications,
         DashboardPageLayouts,
+        DashboardPageSeason,
         DashboardPageSettings,
         DashboardPageTabs,
         DashboardPageWindow;
@@ -806,7 +814,9 @@ class _DashboardPageState extends State<DashboardPage>
     }
 
     final double minWindowWidth =
-        platformWidthAdjust + (layoutLocked ? 500 : 460);
+        platformWidthAdjust +
+        (layoutLocked ? 500 : 460) +
+        (Seasons.all.isEmpty ? 0 : 195);
     final bool consolidateMenu = windowWidth < minWindowWidth;
 
     List<Widget> menuChildren = [
@@ -883,6 +893,20 @@ class _DashboardPageState extends State<DashboardPage>
               ],
             ),
           ),
+          // Back to the season's built-in layout
+          if (Seasons.current.value.layout != null)
+            MenuItemButton(
+              style: menuButtonStyle,
+              onPressed: !layoutLocked ? model.resetSeasonLayout : null,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.restart_alt),
+                  const SizedBox(width: 8),
+                  Text('Reset to ${Seasons.current.value.label} Layout'),
+                ],
+              ),
+            ),
         ],
         child: const Text('File'),
       ),
@@ -977,7 +1001,16 @@ class _DashboardPageState extends State<DashboardPage>
         elevation: WidgetStatePropertyAll(0),
       ),
       children: [
-        Center(child: Image.asset(logoPath, width: 24, height: 24)),
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            child: Image.asset(
+              menuLogoPath,
+              height: 30,
+              filterQuality: FilterQuality.medium,
+            ),
+          ),
+        ),
         const SizedBox(width: 5),
         if (!consolidateMenu)
           ...menuChildren
@@ -989,6 +1022,14 @@ class _DashboardPageState extends State<DashboardPage>
             menuChildren: menuChildren,
             child: const Icon(Icons.menu),
           ),
+        if (Seasons.all.isNotEmpty) ...[
+          const VerticalDivider(width: 4),
+          // Season
+          SeasonMenu(
+            style: menuButtonStyle,
+            onSelected: (season) => model.selectSeason(context, season),
+          ),
+        ],
         const VerticalDivider(width: 4),
         // Settings
         MenuItemButton(

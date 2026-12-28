@@ -1,0 +1,387 @@
+{
+  "version": 1.0,
+  "grid_size": 128,
+  "tabs": [
+    {
+      "name": "Match",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
+          {
+            "title": "G-Force 11329",
+            "x": 0.0,
+            "y": 0.0,
+            "width": 1280.0,
+            "height": 128.0,
+            "type": "G-Force Header",
+            "showTitle": false,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce"
+            }
+          },
+          {
+            "title": "Auto",
+            "x": 1280.0,
+            "y": 0.0,
+            "width": 640.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Auto",
+              "sort_options": false
+            }
+          },
+          {
+            "title": "Match Clock",
+            "x": 0.0,
+            "y": 128.0,
+            "width": 512.0,
+            "height": 384.0,
+            "type": "G-Force Match Clock",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce"
+            }
+          },
+          {
+            "title": "Swerve",
+            "x": 0.0,
+            "y": 512.0,
+            "width": 512.0,
+            "height": 256.0,
+            "type": "YAGSL Swerve Drive",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/swerve",
+              "show_robot_rotation": true,
+              "show_desired_states": true,
+              "angle_offset": 0.0
+            }
+          },
+          {
+            "title": "Field",
+            "x": 512.0,
+            "y": 128.0,
+            "width": 768.0,
+            "height": 640.0,
+            "type": "Field",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/GForce Field",
+              "field_game": "Biocore",
+              "field_origin": "auto",
+              "robot_width": 0.85,
+              "robot_length": 0.85,
+              "show_other_objects": true,
+              "show_trajectories": true,
+              "field_rotation": 0.0,
+              "robot_color": 4292432670,
+              "trajectory_color": 4284127890,
+              "show_robot_outside_widget": true
+            }
+          },
+          {
+            "title": "Game Info",
+            "x": 1280.0,
+            "y": 128.0,
+            "width": 640.0,
+            "height": 384.0,
+            "type": "G-Force Game Info",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce"
+            }
+          },
+          {
+            "title": "Motors",
+            "x": 1280.0,
+            "y": 512.0,
+            "width": 640.0,
+            "height": 256.0,
+            "type": "G-Force Motors",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pre-Match",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
+          {
+            "title": "G-Force 11329",
+            "x": 0.0,
+            "y": 0.0,
+            "width": 1280.0,
+            "height": 128.0,
+            "type": "G-Force Header",
+            "showTitle": false,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce"
+            }
+          },
+          {
+            "title": "Auto",
+            "x": 1280.0,
+            "y": 0.0,
+            "width": 640.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Auto",
+              "sort_options": false
+            }
+          },
+          {
+            "title": "Pre-Match Checklist",
+            "x": 0.0,
+            "y": 128.0,
+            "width": 384.0,
+            "height": 640.0,
+            "type": "G-Force Checklist",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce"
+            }
+          },
+          {
+            "title": "Field",
+            "x": 384.0,
+            "y": 128.0,
+            "width": 1152.0,
+            "height": 640.0,
+            "type": "Field",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/GForce Field",
+              "field_game": "Biocore",
+              "field_origin": "auto",
+              "robot_width": 0.85,
+              "robot_length": 0.85,
+              "show_other_objects": true,
+              "show_trajectories": true,
+              "field_rotation": 0.0,
+              "robot_color": 4292432670,
+              "trajectory_color": 4284127890,
+              "show_robot_outside_widget": true
+            }
+          },
+          {
+            "title": "Battery",
+            "x": 1536.0,
+            "y": 128.0,
+            "width": 384.0,
+            "height": 128.0,
+            "type": "Voltage View",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce/Robot/Battery",
+              "data_type": "double",
+              "min_value": 10.0,
+              "max_value": 13.5,
+              "divisions": 5,
+              "inverted": false,
+              "orientation": "horizontal"
+            }
+          },
+          {
+            "title": "Battery",
+            "x": 1536.0,
+            "y": 256.0,
+            "width": 384.0,
+            "height": 256.0,
+            "type": "Graph",
+            "showTitle": true,
+            "properties": {
+              "period": 0.033,
+              "topic": "/GForce/Robot/Battery",
+              "data_type": "double",
+              "time_displayed": 10.0,
+              "color": 4284127890,
+              "line_width": 2.0,
+              "min_value": 9,
+              "max_value": 13.5
+            }
+          },
+          {
+            "title": "On Auto Start Pose",
+            "x": 1536.0,
+            "y": 512.0,
+            "width": 384.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce/Auto/AtStart",
+              "data_type": "boolean",
+              "true_color": 4281257073,
+              "false_color": 4293212469,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Match Clock",
+            "x": 1536.0,
+            "y": 640.0,
+            "width": 384.0,
+            "height": 128.0,
+            "type": "G-Force Match Clock",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pit",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
+          {
+            "title": "G-Force 11329",
+            "x": 0.0,
+            "y": 0.0,
+            "width": 1280.0,
+            "height": 128.0,
+            "type": "G-Force Header",
+            "showTitle": false,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce"
+            }
+          },
+          {
+            "title": "Auto",
+            "x": 1280.0,
+            "y": 0.0,
+            "width": 640.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Auto",
+              "sort_options": false
+            }
+          },
+          {
+            "title": "Motors",
+            "x": 0.0,
+            "y": 128.0,
+            "width": 768.0,
+            "height": 640.0,
+            "type": "G-Force Motors",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce"
+            }
+          },
+          {
+            "title": "Swerve",
+            "x": 768.0,
+            "y": 128.0,
+            "width": 384.0,
+            "height": 384.0,
+            "type": "YAGSL Swerve Drive",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/swerve",
+              "show_robot_rotation": true,
+              "show_desired_states": true,
+              "angle_offset": 0.0
+            }
+          },
+          {
+            "title": "Match Clock",
+            "x": 768.0,
+            "y": 512.0,
+            "width": 384.0,
+            "height": 256.0,
+            "type": "G-Force Match Clock",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce"
+            }
+          },
+          {
+            "title": "Battery",
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 768.0,
+            "height": 256.0,
+            "type": "Graph",
+            "showTitle": true,
+            "properties": {
+              "period": 0.033,
+              "topic": "/GForce/Robot/Battery",
+              "data_type": "double",
+              "time_displayed": 10.0,
+              "color": 4284127890,
+              "line_width": 2.0,
+              "min_value": 9,
+              "max_value": 13.5
+            }
+          },
+          {
+            "title": "CAN Utilization %",
+            "x": 1152.0,
+            "y": 384.0,
+            "width": 384.0,
+            "height": 384.0,
+            "type": "Graph",
+            "showTitle": true,
+            "properties": {
+              "period": 0.033,
+              "topic": "/GForce/Robot/CANUtilization",
+              "data_type": "double",
+              "time_displayed": 10.0,
+              "color": 4292432670,
+              "line_width": 2.0,
+              "min_value": 0,
+              "max_value": 100
+            }
+          },
+          {
+            "title": "Checklist",
+            "x": 1536.0,
+            "y": 384.0,
+            "width": 384.0,
+            "height": 384.0,
+            "type": "G-Force Checklist",
+            "showTitle": true,
+            "properties": {
+              "period": 0.06,
+              "topic": "/GForce"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

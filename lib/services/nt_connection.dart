@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:elastic_dashboard/gforce/first_ds_interop.dart';
 import 'package:elastic_dashboard/services/ds_interop.dart';
 import 'package:elastic_dashboard/services/nt4_client.dart';
 import 'package:elastic_dashboard/services/nt4_type.dart';
@@ -27,6 +28,19 @@ class NTConnection {
   bool get isDSConnected => _dsConnected.value;
   ValueNotifier<bool> get dsConnected => _dsConnected;
   DSInteropClient get dsClient => _dsClient;
+
+  // The NI (roboRIO) and FIRST (Systemcore) Driver Stations are both watched,
+  // so the right one is used no matter which season is selected.
+  bool _niDSConnected = false;
+  bool _firstDSConnected = false;
+  String? _firstDSAnnouncedIP;
+  int? _firstDSDockedHeight;
+
+  String? get lastDSAnnouncedIP =>
+      _firstDSAnnouncedIP ?? _dsClient.lastAnnouncedIP;
+  bool get isDriverStationDocked =>
+      _firstDSDockedHeight != null || _dsClient.driverStationDocked;
+  int get dsDockedHeight => _firstDSDockedHeight ?? 200;
 
   int get serverTime => _ntClient.getServerTimeUS();
 
@@ -83,9 +97,39 @@ class NTConnection {
     _dsClient = DSInteropClient(
       onNewIPAnnounced: onIPAnnounced,
       onDriverStationDockChanged: onDriverStationDockChanged,
-      onConnect: () => _dsConnected.value = true,
-      onDisconnect: () => _dsConnected.value = false,
+      onConnect: () {
+        _niDSConnected = true;
+        _updateDSConnected();
+      },
+      onDisconnect: () {
+        _niDSConnected = false;
+        _updateDSConnected();
+      },
     );
+    FirstDSInteropClient(
+      onNewIPAnnounced: (ip) {
+        _firstDSAnnouncedIP = ip;
+        onIPAnnounced?.call(ip);
+      },
+      onDockedHeightChanged: (height) {
+        if (height == _firstDSDockedHeight) return;
+        _firstDSDockedHeight = height;
+        onDriverStationDockChanged?.call(isDriverStationDocked);
+      },
+      onConnect: () {
+        _firstDSConnected = true;
+        _updateDSConnected();
+      },
+      onDisconnect: () {
+        _firstDSConnected = false;
+        _firstDSAnnouncedIP = null;
+        _updateDSConnected();
+      },
+    );
+  }
+
+  void _updateDSConnected() {
+    _dsConnected.value = _niDSConnected || _firstDSConnected;
   }
 
   void addConnectedListener(VoidCallback callback) {

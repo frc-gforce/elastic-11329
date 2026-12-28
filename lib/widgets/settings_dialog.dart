@@ -206,7 +206,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
   List<Widget> _themeSettings() {
     Color currentColor = Color(
       widget.preferences.getInt(PrefKeys.teamColor) ??
-          Colors.blueAccent.toARGB32(),
+          Defaults.teamColor.toARGB32(),
     );
 
     // Safety feature to prevent theme variants dropdown from not rendering if the current selection doesn't exist
@@ -236,7 +236,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   onColorPicked: (color) => widget.onColorChanged?.call(color),
                   label: 'Team Color',
                   initialColor: currentColor,
-                  defaultColor: Colors.blueAccent,
+                  defaultColor: Defaults.teamColor,
                   rowSize: MainAxisSize.max,
                 ),
               ),

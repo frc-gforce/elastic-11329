@@ -51,17 +51,13 @@ void main() {
     expect(keys.label, 'Ctrl + Shift + G');
   });
 
-  test('Uses Commander defaults until shortcuts are saved', () async {
+  test('Has no shortcuts until the user adds them', () async {
     NTShortcutManager manager = NTShortcutManager(
       ntConnection: ntConnection,
       preferences: preferences,
     );
 
-    expect(manager.shortcuts.length, NTShortcutManager.defaults.length);
-    expect(
-      manager.shortcuts.first.keys,
-      const KeyCombo(LogicalKeyboardKey.keyG, control: true),
-    );
+    expect(manager.shortcuts, isEmpty);
 
     await manager.setShortcuts([]);
 

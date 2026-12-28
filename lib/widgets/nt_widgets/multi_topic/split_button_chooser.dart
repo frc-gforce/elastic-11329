@@ -12,7 +12,16 @@ class SplitButtonChooserModel extends MultiTopicNTWidgetModel {
   String type = SplitButtonChooser.widgetType;
 
   String get optionsTopicName => '$topic/options';
-  String get selectedTopicName => '$topic/selected';
+
+  /// WPILib 2027 replaced SendableChooser with Selectable, which has a
+  /// `selected` table: written to `tune`, confirmed by the robot in `value`.
+  String get tuneTopicName => '$topic/selected/tune';
+  String get tunedValueTopicName => '$topic/selected/value';
+  bool get isSelectable =>
+      tunedValueSubscription.value != null || tuneSubscription.value != null;
+
+  String get selectedTopicName =>
+      isSelectable ? tuneTopicName : '$topic/selected';
   String get activeTopicName => '$topic/active';
   String get defaultTopicName => '$topic/default';
 
@@ -20,6 +29,8 @@ class SplitButtonChooserModel extends MultiTopicNTWidgetModel {
   late NT4Subscription selectedSubscription;
   late NT4Subscription activeSubscription;
   late NT4Subscription defaultSubscription;
+  late NT4Subscription tuneSubscription;
+  late NT4Subscription tunedValueSubscription;
 
   @override
   List<NT4Subscription> get subscriptions => [
@@ -27,6 +38,8 @@ class SplitButtonChooserModel extends MultiTopicNTWidgetModel {
     selectedSubscription,
     activeSubscription,
     defaultSubscription,
+    tuneSubscription,
+    tunedValueSubscription,
   ];
 
   late Listenable chooserStateListenable;
@@ -58,7 +71,12 @@ class SplitButtonChooserModel extends MultiTopicNTWidgetModel {
       super.period,
     );
     selectedSubscription = ntConnection.subscribe(
-      selectedTopicName,
+      '$topic/selected',
+      super.period,
+    );
+    tuneSubscription = ntConnection.subscribe(tuneTopicName, super.period);
+    tunedValueSubscription = ntConnection.subscribe(
+      tunedValueTopicName,
       super.period,
     );
     activeSubscription = ntConnection.subscribe(activeTopicName, super.period);
@@ -93,12 +111,16 @@ class SplitButtonChooserModel extends MultiTopicNTWidgetModel {
 
     List<String>? currentOptions = rawOptions?.whereType<String>().toList();
 
-    String? currentActive = tryCast(activeSubscription.value);
+    String? currentActive = tryCast(
+      isSelectable ? tunedValueSubscription.value : activeSubscription.value,
+    );
     if (currentActive != null && currentActive.isEmpty) {
       currentActive = null;
     }
 
-    String? currentSelected = tryCast(selectedSubscription.value);
+    String? currentSelected = tryCast(
+      isSelectable ? tuneSubscription.value : selectedSubscription.value,
+    );
     if (currentSelected != null && currentSelected.isEmpty) {
       currentSelected = null;
     }
@@ -143,6 +165,11 @@ class SplitButtonChooserModel extends MultiTopicNTWidgetModel {
   }
 
   void publishSelectedTopic() {
+    // The robot may turn out to use the other format after we published
+    if (_selectedTopic != null && _selectedTopic!.name != selectedTopicName) {
+      ntConnection.unpublishTopic(_selectedTopic!);
+      _selectedTopic = null;
+    }
     if (_selectedTopic != null) {
       return;
     }

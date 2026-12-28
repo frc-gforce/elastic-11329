@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:popover/popover.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:elastic_dashboard/gforce/team_widget_list.dart';
 import 'package:elastic_dashboard/services/nt_connection.dart';
 import 'package:elastic_dashboard/widgets/dialog_widgets/dialog_text_input.dart';
 import 'package:elastic_dashboard/widgets/dialog_widgets/dialog_toggle_switch.dart';
@@ -82,7 +83,7 @@ class _AddWidgetDialogState extends State<AddWidgetDialog> {
       child: Card(
         margin: const EdgeInsets.all(10.0),
         child: DefaultTabController(
-          length: 2,
+          length: 3,
           child: Column(
             children: [
               const Icon(Icons.drag_handle, color: Colors.grey),
@@ -95,6 +96,7 @@ class _AddWidgetDialogState extends State<AddWidgetDialog> {
                 tabs: [
                   Tab(text: 'Network Tables'),
                   Tab(text: 'Layouts'),
+                  Tab(text: 'G-Force'),
                 ],
               ),
               const SizedBox(height: 5),
@@ -124,6 +126,14 @@ class _AddWidgetDialogState extends State<AddWidgetDialog> {
                           onRemoveWidget: () => onRemove(widget.grid),
                         ),
                       ],
+                    ),
+                    TeamWidgetList(
+                      ntConnection: widget.ntConnection,
+                      preferences: widget.preferences,
+                      gridIndex: widget.gridIndex,
+                      onDragUpdate: widget.onNTDragUpdate,
+                      onDragEnd: widget.onNTDragEnd,
+                      onRemoveWidget: () => onRemove(widget.grid),
                     ),
                   ],
                 ),

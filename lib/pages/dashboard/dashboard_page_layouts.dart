@@ -58,7 +58,7 @@ mixin DashboardPageLayouts on DashboardPageViewModel {
 
     logger.info('Exporting layout');
     final FileSaveLocation? saveLocation = await getSaveLocation(
-      suggestedName: 'orbit-layout.json',
+      suggestedName: 'elastic-layout.json',
       acceptedTypeGroups: [jsonTypeGroup, anyTypeGroup],
     );
 
@@ -78,7 +78,7 @@ mixin DashboardPageLayouts on DashboardPageViewModel {
     final XFile jsonFile = XFile.fromData(
       fileData,
       mimeType: 'application/json',
-      name: 'orbit-layout.json',
+      name: 'elastic-layout.json',
     );
 
     logger.info('Saving layout data to ${saveLocation.path}');

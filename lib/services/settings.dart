@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show Color;
 
 import 'package:flex_seed_scheme/flex_seed_scheme.dart';
 import 'package:logger/logger.dart';
@@ -20,8 +21,7 @@ extension LogLevelUtil on Level {
 }
 
 class Settings {
-  static const String repositoryLink =
-      'https://github.com/Team1690/orbit-elastic-dashboard';
+  static const String repositoryLink = 'https://github.com/frc-gforce/Elastic';
   static const String releasesLink = '$repositoryLink/releases/latest';
 
   // window_manager doesn't support drag disable/maximize
@@ -51,7 +51,8 @@ class Defaults {
   static const Level logLevel = kDebugMode ? Level.debug : Level.info;
   static final String ipAddress = defaultIPForPlatform();
 
-  static const int teamNumber = 9999;
+  static const int teamNumber = 11329;
+  static const Color teamColor = Color(0xFF5A9A92);
   static const int gridSize = 128;
 
   static const bool layoutLocked = false;
