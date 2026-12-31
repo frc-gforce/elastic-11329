@@ -37,7 +37,7 @@ logs start only when the robot publishes Orbit's `/Match/Enabled`, `/Match/FMSCo
 
 ## Install
 
-1. Download **`GForce-Elastic-Setup.exe`** from [Releases](https://github.com/frc-gforce/Elastic/releases/latest) and double-click it.
+1. Download **`GForce-Elastic-Setup.exe`** from [Releases](https://github.com/frc-gforce/elastic-11329/releases/latest) and double-click it.
    Windows may warn because the file is not signed: *More info → Run anyway*. No administrator needed.
 2. Leave *Open it from the Driver Station* on. It replaces the Elastic that WPILib installed and keeps a copy in
    `elastic.original`. Removing G-Force Elastic in the Windows settings puts that one back.

@@ -21,7 +21,7 @@ extension LogLevelUtil on Level {
 }
 
 class Settings {
-  static const String repositoryLink = 'https://github.com/frc-gforce/Elastic';
+  static const String repositoryLink = 'https://github.com/frc-gforce/elastic-11329';
   static const String releasesLink = '$repositoryLink/releases/latest';
 
   // window_manager doesn't support drag disable/maximize

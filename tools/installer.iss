@@ -5,7 +5,7 @@
 #endif
 #define Name "G-Force Elastic"
 #define Exe "elastic_dashboard.exe"
-#define Url "https://github.com/frc-gforce/Elastic"
+#define Url "https://github.com/frc-gforce/elastic-11329"
 #define Wpilib "C:\Users\Public\wpilib"
 
 [Setup]
