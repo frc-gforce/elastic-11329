@@ -46,16 +46,25 @@ jobs:
 
             - name: Release
               if: github.ref == 'refs/heads/main'
-              uses: ncipollo/release-action@v1
-              with: 
-                artifacts: "dist/GForce-Elastic-Setup.exe,dist/GForce-Elastic.zip"
-                body: |
-                  **Download `GForce-Elastic-Setup.exe` and double-click it.** No administrator needed.
+              shell: pwsh
+              env:
+                GH_TOKEN: ${{ github.token }}
+                TAG: v2027.0.${{ github.run_number }}
+              run: |
+                @'
+                **Download `GForce-Elastic-Setup.exe` and double-click it.** No administrator needed.
 
-                  Windows may say "Windows protected your PC", because the file is not signed: *More info → Run anyway*.
-                  Then choose *Dashboard Type → Elastic* in the Driver Station.
+                Windows may say "Windows protected your PC", because the file is not signed: *More info → Run anyway*.
+                Then choose *Dashboard Type → Elastic* in the Driver Station.
 
-                  `GForce-Elastic.zip` is the same without an installer program: extract all of it and run `Install.bat`.
-                tag: v2027.0.${{ github.run_number }}
-                name: "G-Force Elastic 2027.0.${{ github.run_number }}"
-                token: ${{ secrets.GITHUB_TOKEN }}
+                `GForce-Elastic.zip` is the same without an installer program: extract all of it and run `Install.bat`.
+                '@ | Set-Content notes.md -Encoding utf8
+                # GitHub sometimes answers with an error of its own, so try more than once
+                foreach ($try in 1..5) {
+                    gh release create $env:TAG dist/GForce-Elastic-Setup.exe dist/GForce-Elastic.zip --title "G-Force Elastic $($env:TAG.Substring(1))" --notes-file notes.md --target $env:GITHUB_SHA --latest
+                    if ($LASTEXITCODE -eq 0) { exit 0 }
+                    Write-Host "Try $try did not work"
+                    gh release delete $env:TAG --yes --cleanup-tag 2>$null # what is left of this try
+                    Start-Sleep (20 * $try)
+                }
+                exit 1
