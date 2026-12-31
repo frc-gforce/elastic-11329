@@ -4,6 +4,7 @@ on:
     push:
         branches:
             - main
+            - gforce-2027 # builds and tests, without a release
         paths: 
           - '**.dart'
           - '**.yaml'
@@ -11,6 +12,8 @@ on:
           - '**.sh'
           - '**.lock'
           - 'assets/**'
+          - 'tools/**'
+          - 'windows/**'
 
 permissions:
     contents: write
@@ -29,14 +32,30 @@ jobs:
             - name: Build
               run: flutter build windows --release --build-name 2027.0.${{ github.run_number }}
 
+            - name: Inno Setup
+              run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+              shell: pwsh
+
             - name: Package
               run: ./tools/make-package.ps1
               shell: pwsh
 
+            - name: Test the installer
+              run: ./tools/test-installer.ps1
+              shell: pwsh
+
             - name: Release
+              if: github.ref == 'refs/heads/main'
               uses: ncipollo/release-action@v1
               with: 
-                artifacts: "dist/GForce-Elastic.zip"
+                artifacts: "dist/GForce-Elastic-Setup.exe,dist/GForce-Elastic.zip"
+                body: |
+                  **Download `GForce-Elastic-Setup.exe` and double-click it.** No administrator needed.
+
+                  Windows may say "Windows protected your PC", because the file is not signed: *More info → Run anyway*.
+                  Then choose *Dashboard Type → Elastic* in the Driver Station.
+
+                  `GForce-Elastic.zip` is the same without an installer program: extract all of it and run `Install.bat`.
                 tag: v2027.0.${{ github.run_number }}
                 name: "G-Force Elastic 2027.0.${{ github.run_number }}"
                 token: ${{ secrets.GITHUB_TOKEN }}
